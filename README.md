@@ -2,6 +2,8 @@
 
 A fast, minimal static blog built with Astro 5, MDX, Pagefind, and Bun—configured with a reproducible Nix shell and GitHub Pages deployment out of the box.
 
+**Live demo:** https://rebizzz.github.io/minimal-astro-blog/
+
 ![Minimal Blog preview](docs/preview.png)
 
 ## Features
