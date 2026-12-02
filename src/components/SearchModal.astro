@@ -1,0 +1,93 @@
+<dialog class="search-modal" id="site-search" aria-label="Search posts">
+  <div class="search-box">
+    <input type="search" id="search-input" placeholder="Search posts..." autocomplete="off" />
+    <button class="search-close" type="button" aria-label="Close">Esc</button>
+  </div>
+  <ul class="search-results" id="search-results"></ul>
+</dialog>
+
+<script>
+  function initSearch() {
+    const dialog = document.getElementById('site-search') as HTMLDialogElement | null;
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+    const resultsEl = document.getElementById('search-results');
+    const openBtn = document.getElementById('search-open-btn');
+    const closeBtn = dialog?.querySelector('.search-close');
+    if (!dialog || !input || !resultsEl) return;
+
+    let pagefind: any = null;
+    async function loadPagefind() {
+      if (pagefind) return pagefind;
+      try {
+        const pfUrl = '/pagefind/pagefind.js';
+        pagefind = await import(/* @vite-ignore */ pfUrl);
+        await pagefind.init();
+        return pagefind;
+      } catch {
+        resultsEl!.innerHTML =
+          '<li class="search-empty">Run <code>bun run build</code> to generate the search index.</li>';
+        return null;
+      }
+    }
+
+    function openSearch() {
+      if (!dialog!.open) dialog!.showModal();
+      input!.focus();
+      loadPagefind();
+    }
+
+    if (openBtn && !openBtn.dataset.bound) {
+      openBtn.dataset.bound = '1';
+      openBtn.addEventListener('click', openSearch);
+    }
+
+    if (dialog.dataset.bound) return;
+    dialog.dataset.bound = '1';
+
+    closeBtn?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim();
+      if (!q) {
+        resultsEl.innerHTML = '';
+        return;
+      }
+      const pf = await loadPagefind();
+      if (!pf) return;
+      const res = await pf.debouncedSearch(q, {}, 120);
+      if (!res) return;
+      if (res.results.length === 0) {
+        resultsEl.innerHTML = '<li class="search-empty">No results found.</li>';
+        return;
+      }
+      const items = await Promise.all(res.results.slice(0, 8).map((r: any) => r.data()));
+      resultsEl.innerHTML = items
+        .map(
+          (item: any) =>
+            `<li><a href="${item.url}"><strong>${item.meta?.title || item.url}</strong><span>${item.excerpt || ''}</span></a></li>`,
+        )
+        .join('');
+    });
+
+    resultsEl.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) dialog.close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const isShortcut =
+        (e.key === '/' && !e.metaKey && !e.ctrlKey) ||
+        ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k');
+      if (isShortcut) {
+        e.preventDefault();
+        openSearch();
+      }
+    });
+  }
+
+  document.addEventListener('astro:page-load', initSearch);
+</script>

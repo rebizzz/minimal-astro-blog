@@ -1,0 +1,22 @@
+---
+import { siteConfig } from '../config/site';
+
+const navItems = [
+  { href: '/', label: 'Home' },
+  { href: '/posts', label: 'Posts' },
+  { href: '/notes', label: 'Notes' },
+  { href: '/archive', label: 'Archive' },
+  { href: '/tags', label: 'Tags' },
+  { href: '/about', label: 'About' },
+];
+---
+
+<header class="site-header">
+  <a class="site-title" href="/">{siteConfig.title}</a>
+  <nav class="site-nav" aria-label="Primary">
+    {navItems.map((item) => <a href={item.href}>{item.label}</a>)}
+    <button class="search-trigger" type="button" id="search-open-btn" aria-label="Search (/)">
+      Search <kbd>/</kbd>
+    </button>
+  </nav>
+</header>

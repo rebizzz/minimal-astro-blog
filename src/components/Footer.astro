@@ -1,0 +1,23 @@
+---
+import { siteConfig } from '../config/site';
+---
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="/now">/now</a>
+    <a href="/colophon">/colophon</a>
+    {
+      siteConfig.socials.map((s) => (
+        <a
+          href={s.href}
+          target={s.href.startsWith('http') ? '_blank' : undefined}
+          rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+          data-astro-prefetch={s.href === '/rss.xml' ? 'false' : undefined}
+        >
+          {s.label}
+        </a>
+      ))
+    }
+  </div>
+  <span class="page-weight" id="page-weight" title="Approximate rendered document weight"></span>
+</footer>

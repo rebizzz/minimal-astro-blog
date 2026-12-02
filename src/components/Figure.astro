@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata | string;
+  alt?: string;
+  caption?: string;
+  priority?: boolean;
+  lightbox?: boolean;
+}
+
+const { src, alt = '', caption, priority = false, lightbox = true } = Astro.props;
+const isAsset = typeof src !== 'string';
+const href = isAsset ? (src as ImageMetadata).src : (src as string);
+const loading = priority ? 'eager' : 'lazy';
+const fetchpriority = priority ? 'high' : 'auto';
+---
+
+<figure class="figure">
+  {
+    lightbox ? (
+      <button
+        type="button"
+        class="figure-trigger"
+        data-lightbox-src={href}
+        data-lightbox-alt={caption || alt}
+        aria-label={alt || 'Open image'}
+      >
+        {isAsset ? (
+          <Image
+            src={src as ImageMetadata}
+            alt={alt}
+            format="avif"
+            quality={80}
+            loading={loading}
+            decoding="async"
+            fetchpriority={fetchpriority}
+          />
+        ) : (
+          <img
+            src={src as string}
+            alt={alt}
+            loading={loading}
+            decoding="async"
+            fetchpriority={fetchpriority}
+          />
+        )}
+      </button>
+    ) : isAsset ? (
+      <Image
+        src={src as ImageMetadata}
+        alt={alt}
+        format="avif"
+        quality={80}
+        loading={loading}
+        decoding="async"
+        fetchpriority={fetchpriority}
+      />
+    ) : (
+      <img
+        src={src as string}
+        alt={alt}
+        loading={loading}
+        decoding="async"
+        fetchpriority={fetchpriority}
+      />
+    )
+  }
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

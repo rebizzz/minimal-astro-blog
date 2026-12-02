@@ -1,0 +1,58 @@
+---
+title: "Hello World & Media Demo"
+date: 2026-12-02
+description: "An example post showing optimized images, galleries, and video embedding."
+tags: ["guide", "demo"]
+---
+import Figure from '../../../components/Figure.astro';
+import Gallery from '../../../components/Gallery.astro';
+import Video from '../../../components/Video.astro';
+import Callout from '../../../components/Callout.astro';
+import sample1 from './sample-1.svg';
+import sample2 from './sample-2.svg';
+import sample3 from './sample-3.svg';
+
+This is a minimal, fast-rendering static blog built with **Astro**, **MDX**, and **Bun** inside a **Nix shell**[^1]. It uses native View Transitions and hover prefetching so page navigation feels instant.
+
+[^1]: Hover or tap footnotes like this to read them in a floating popover without jumping to the bottom of the page.
+
+<Callout type="tip" title="Interactive Lightbox & Instant Navigation">
+  Click any image in the gallery below to open it in a blurred-backdrop lightbox, or hover over nav links to prefetch pages before clicking.
+</Callout>
+
+## Single Image (Figure)
+
+<Figure src={sample1} alt="Blue circle sample" caption="A captioned figure co-located with this post." />
+
+## Image Gallery
+
+<Gallery
+  images={[
+    { src: sample1, alt: 'Sample 1' },
+    { src: sample2, alt: 'Sample 2' },
+    { src: sample3, alt: 'Sample 3' },
+  ]}
+  cols={3}
+  caption="Responsive 3-column gallery (click any image to open full size)."
+/>
+
+## Video Embedding
+
+<Video youtube="jfKfPfyJRdk" caption="Embedded YouTube video (privacy-enhanced youtube-nocookie.com, lazy-loaded)." />
+
+You can also embed Vimeo or local `.mp4` / `.webm` files (see `GUIDE.md` for syntax):
+
+```mdx
+<Video vimeo="123456789" caption="Vimeo embed" />
+<Video src="/videos/clip.mp4" poster="/videos/thumb.jpg" caption="Local MP4 video" />
+```
+
+## Dynamic Social Card (OG Image)
+
+Every post automatically generates a `1200×630` PNG social card at build time via Satori + Sharp:
+
+<Figure
+  src="/og/hello-world.png"
+  alt="Generated 1200x630 Open Graph social card for this post"
+  caption="Auto-generated Open Graph social preview (/og/hello-world.png)."
+/>

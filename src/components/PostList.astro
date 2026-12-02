@@ -1,0 +1,32 @@
+---
+import { formatDate, getReadingTime, type Post } from '../utils/posts';
+
+interface Props {
+  posts: Post[];
+  showDescription?: boolean;
+}
+
+const { posts, showDescription = false } = Astro.props;
+---
+
+<ul class="post-list">
+  {
+    posts.map((post) => (
+      <li>
+        <a
+          class="post-list-title"
+          href={`/posts/${post.id}/`}
+          transition:name={`post-title-${post.id}`}
+        >
+          {post.data.title}
+        </a>
+        <div class="post-list-meta">
+          {formatDate(post.data.date)} · {getReadingTime(post.body)} min read
+        </div>
+        {showDescription && post.data.description && (
+          <p class="post-list-desc">{post.data.description}</p>
+        )}
+      </li>
+    ))
+  }
+</ul>
